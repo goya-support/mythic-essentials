@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Memory of the Mythic Essentials repository (`https://github.com/joko-games/mythic-essentials`): project context, standing rules and current status. The
+Memory of the Mythic Essentials repository (`https://github.com/goya-support/mythic-essentials`): project context, standing rules and current status. The
 global rules are in `~/.claude/CLAUDE.md` (versioned in `primo-ideas/claude/CLAUDE.md`); technical
 documentation is in `docs/` (index: `docs/README.md`).
 
