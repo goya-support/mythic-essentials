@@ -142,6 +142,46 @@ function IsInInstance()
     return world.inInstance, world.inInstance and "party" or "none"
 end
 
+-- Difficulties: 1 normal dungeon, 2 heroic, 23 mythic, 8 Mythic+ (the client's IDs).
+local DIFFICULTIES = {
+    [1] = { "Normal", "party", false, false, false, false },
+    [2] = { "Heroic", "party", true, false, true, false },
+    [23] = { "Mythic", "party", true, false, false, true },
+    [8] = { "Mythic Keystone", "party", true, true, false, true },
+}
+
+function GetInstanceInfo()
+    return "Dungeon", "party", world.inInstance and (world.difficulty or 1) or 0
+end
+
+function GetDifficultyInfo(difficultyID)
+    local info = DIFFICULTIES[difficultyID]
+    if info then
+        return unpack(info)
+    end
+end
+
+-- Options panel.
+Settings = {
+    RegisterCanvasLayoutCategory = function(frame, name)
+        Mock.settingsPage = frame
+        return { GetID = function() return name end }
+    end,
+    RegisterAddOnCategory = function() end,
+    OpenToCategory = function(id)
+        Mock.openedSettings = id
+    end,
+}
+MinimalSliderWithSteppersMixin = { Label = { Right = 1 }, Event = { OnValueChanged = 1 } }
+ColorPickerFrame = NewObject("Frame")
+function ColorPickerFrame:SetupColorPickerAndShow(info)
+    Mock.colorPicker = info
+end
+function ColorPickerFrame:GetColorRGB()
+    return Mock.pickedColor[1], Mock.pickedColor[2], Mock.pickedColor[3]
+end
+DEFAULTS = "Defaults"
+
 function GetCursorPosition()
     return 0, 0
 end

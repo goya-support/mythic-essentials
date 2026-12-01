@@ -4,7 +4,7 @@ local Mock = dofile("tests/wow_mock.lua")
 
 local FILES = {
     "Locales/frFR.lua", "Locales.lua", "Core.lua", "Meter.lua", "Keystone.lua", "Consumables.lua",
-    "UI/Window.lua", "UI/MinimapButton.lua",
+    "UI/Window.lua", "UI/MinimapButton.lua", "UI/Options.lua",
 }
 
 local tests, failures = {}, 0
@@ -289,7 +289,99 @@ test("aura changes rescan after a short delay", function()
     eq(#ns.missing.flask, 2)
 end)
 
+test("consumables are wanted in heroic and harder, or everywhere with the option", function()
+    local ns, w = setup()
+    w.difficulty = 1
+    eq(ns.ConsumablesWanted(), false, "normal")
+    w.difficulty = 2
+    eq(ns.ConsumablesWanted(), true, "heroic")
+    w.difficulty = 23
+    eq(ns.ConsumablesWanted(), true, "mythic")
+    w.difficulty = 8
+    eq(ns.ConsumablesWanted(), true, "Mythic+")
+    w.inInstance = false
+    eq(ns.ConsumablesWanted(), false, "outside")
+    ns.db.consumablesEverywhere = true
+    eq(ns.ConsumablesWanted(), true, "option")
+end)
+
 -- Window --------------------------------------------------------------------------------
+
+test("bars in class colours, or all in the chosen colour", function()
+    local ns = setup()
+    local r, g, b = ns.UI.RowColor("MAGE")
+    eq(r, 0.5)
+    ns.db.classColors = false
+    ns.db.barColor = { r = 0.1, g = 0.2, b = 0.3 }
+    r, g, b = ns.UI.RowColor("MAGE")
+    eq(r, 0.1)
+    eq(g, 0.2)
+    eq(b, 0.3)
+    ns.UI.Refresh()
+end)
+
+-- Options --------------------------------------------------------------------------------
+
+local function control(ns, name)
+    for _, entry in ipairs(ns.UI.GetSettingsControls()) do
+        if entry.name == name then
+            return entry
+        end
+    end
+    error("no control " .. name)
+end
+
+test("the options page is registered, and /mye options opens it", function()
+    local ns = setup()
+    eq(Mock.settingsPage ~= nil, true)
+    eq(#ns.UI.GetSettingsControls(), 7)
+    SlashCmdList.MYTHICESSENTIALS("options")
+    eq(Mock.openedSettings, "Mythic Essentials")
+end)
+
+test("the colour picker sets the bar colour, cancelling puts it back", function()
+    local ns = setup()
+    local color = control(ns, "Bar colour")
+    color.widget.scripts.OnClick(color.widget)
+    Mock.pickedColor = { 1, 0, 0 }
+    Mock.colorPicker.swatchFunc()
+    eq(ns.db.barColor.r, 1)
+    eq(ns.db.barColor.g, 0)
+    Mock.colorPicker.cancelFunc()
+    eq(ns.db.barColor.r, 0.55)
+end)
+
+test("defaults restore every setting but the window's place", function()
+    local ns = setup()
+    ns.db.point = { "CENTER", "CENTER", 1, 2 }
+    ns.UI.SetShown(false)
+    ns.UI.SetLocked(true)
+    ns.UI.SetScale(1.5)
+    ns.UI.SetMinimapButtonShown(false)
+    ns.db.classColors = false
+    ns.db.barColor = { r = 0, g = 0, b = 0 }
+    ns.db.consumablesEverywhere = true
+    ns.UI.RestoreDefaults()
+    eq(ns.db.shown, true)
+    eq(ns.db.locked, false)
+    eq(ns.db.scale, 1)
+    eq(ns.db.minimap.hidden, false)
+    eq(ns.db.classColors, true)
+    eq(ns.db.barColor.r, 0.55)
+    eq(ns.db.consumablesEverywhere, false)
+    eq(ns.db.point[3], 1)
+    -- The defaults are copies: changing the saved colour leaves them as they were.
+    ns.db.barColor.r = 0
+    eq(ns.DEFAULTS.barColor.r, 0.55)
+end)
+
+test("the scale control works in percent", function()
+    local ns = setup()
+    local scale = control(ns, "Window scale")
+    eq(scale.get(), 100)
+    scale.set(80)
+    eq(ns.db.scale, 0.8)
+end)
 
 test("the window refreshes with a key, rows and missing consumables", function()
     local ns, w = setup()

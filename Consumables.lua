@@ -111,6 +111,25 @@ function ns.ScanConsumables()
     return true
 end
 
+-- Whether the consumables line is wanted here: in heroic and harder (heroic, mythic,
+-- Mythic+, and their raid counterparts), or everywhere when the option says so.
+function ns.IsHeroicOrHarder()
+    local inInstance = IsInInstance()
+    if not inInstance then
+        return false
+    end
+    local _, _, difficultyID = GetInstanceInfo()
+    if not difficultyID or difficultyID == 0 then
+        return false
+    end
+    local _, _, isHeroic, isChallengeMode, displayHeroic, displayMythic = GetDifficultyInfo(difficultyID)
+    return (isHeroic or isChallengeMode or displayHeroic or displayMythic) and true or false
+end
+
+function ns.ConsumablesWanted()
+    return ns.db.consumablesEverywhere or ns.IsHeroicOrHarder()
+end
+
 local function RequestScan()
     ns.Debounce("consumables", 0.5, function()
         if ns.ScanConsumables() and ns.UI and ns.UI.Refresh then

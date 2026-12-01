@@ -37,7 +37,7 @@ local function ShowTooltip(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText("Mythic Essentials")
     GameTooltip:AddLine(L["Left-click: show or hide the window"], 1, 1, 1)
-    GameTooltip:AddLine(L["Right-click: lock or unlock the window"], 1, 1, 1)
+    GameTooltip:AddLine(L["Right-click: options"], 1, 1, 1)
     GameTooltip:AddLine(L["Drag: move this icon"], 1, 1, 1)
     GameTooltip:AddLine(L["/mye minimap: hide this icon"], 0.7, 0.7, 0.7)
     GameTooltip:Show()
@@ -71,7 +71,7 @@ local function CreateButton()
 
     button:SetScript("OnClick", function(_, mouseButton)
         if mouseButton == "RightButton" then
-            UI.SetLocked(not ns.db.locked)
+            UI.OpenSettings()
         else
             UI.Toggle()
         end
@@ -93,13 +93,21 @@ local function CreateButton()
     end)
 end
 
-function UI.ToggleMinimapButton()
-    local settings = ns.db.minimap
-    settings.hidden = not settings.hidden
+function UI.IsMinimapButtonShown()
+    return not ns.db.minimap.hidden
+end
+
+function UI.SetMinimapButtonShown(shown)
+    ns.db.minimap.hidden = not shown
     if button then
-        button:SetShown(not settings.hidden)
+        button:SetShown(shown)
     end
-    if settings.hidden then
+    UI.RefreshSettings()
+end
+
+function UI.ToggleMinimapButton()
+    UI.SetMinimapButtonShown(not UI.IsMinimapButtonShown())
+    if ns.db.minimap.hidden then
         ns.Print(L["Minimap icon hidden. Type /mye minimap to bring it back."])
     end
 end

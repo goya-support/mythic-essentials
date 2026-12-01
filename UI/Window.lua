@@ -12,7 +12,8 @@ ns.UI = UI
 local WIDTH = 190
 local PAD = 4
 local ROW_HEIGHT = 14
-local BAR_TEXTURE = "Interface\\TargetingFrame\\UI-StatusBar"
+-- Flat bars: a plain white texture, tinted by SetStatusBarColor, with no shading.
+local BAR_TEXTURE = "Interface\\Buttons\\WHITE8X8"
 local REFRESH_SECONDS = 0.5
 
 -- Chest colours: +3, +2, +1, over time.
@@ -41,6 +42,15 @@ function UI.ClassColor(class)
         return color.r, color.g, color.b
     end
     return 0.6, 0.6, 0.6
+end
+
+-- A DPS bar's colour: its class's, or the one chosen in the options.
+function UI.RowColor(class)
+    if ns.db.classColors then
+        return UI.ClassColor(class)
+    end
+    local color = ns.db.barColor
+    return color.r, color.g, color.b
 end
 
 local function ColoredName(name, class)
@@ -135,7 +145,6 @@ local function CreateKeyParts()
     end
 
     parts.forcesBar = Bar(frame, 12)
-    parts.forcesBar:SetStatusBarColor(0.55, 0.3, 0.85)
     parts.forcesText = Text(parts.forcesBar, "GameFontHighlightSmall", "CENTER")
     parts.forcesText:SetAllPoints()
     parts.deaths = Text(parts.forcesBar, "GameFontHighlightSmall", "RIGHT")
@@ -302,6 +311,8 @@ local function LayoutKey(state, y)
 
     local forces = state.forces
     y = Place(parts.forcesBar, y + 3, 12)
+    local barColor = ns.db.barColor
+    parts.forcesBar:SetStatusBarColor(barColor.r, barColor.g, barColor.b)
     SetBar(parts.forcesBar, 0, 100, forces.percent)
     parts.forcesText:SetText(string.format("%.1f%%", forces.percent))
     parts.deaths:SetText(state.deaths > 0 and string.format("%d |cffff5555(-%ds)|r", state.deaths, state.timeLost) or "")
@@ -347,8 +358,7 @@ local function LayoutMeter(rows, y)
         local data = rows[index]
         row.data = data
         if data then
-            local r, g, b = UI.ClassColor(data.class)
-            row:SetStatusBarColor(r, g, b, 0.85)
+            row:SetStatusBarColor(UI.RowColor(data.class))
             SetBar(row, minValue, maxValue, data.amount)
             row.rank:SetText(data.isPlayer and ("|cffffffff" .. index .. " <|r") or index)
             row.value:SetText(ns.DisplayNumber(data.perSecond))
@@ -362,6 +372,9 @@ end
 
 local function LayoutConsumables(missing, y)
     local any = false
+    if not (demo or ns.ConsumablesWanted()) then
+        missing = {}
+    end
     local previous
     for _, kind in ipairs(ns.CONSUMABLES) do
         local button = parts.missingButtons[kind]
@@ -429,6 +442,7 @@ end
 
 function UI.SetShown(shown)
     ns.db.shown = shown
+    UI.RefreshSettings()
     if not frame then
         return
     end
@@ -439,6 +453,10 @@ function UI.SetShown(shown)
     else
         StopTicker()
     end
+end
+
+function UI.IsShown()
+    return ns.db.shown
 end
 
 function UI.Toggle()
@@ -456,12 +474,13 @@ end
 
 function UI.SetLocked(locked)
     ns.db.locked = locked
-    ns.Print(locked and L["Window locked."] or L["Window unlocked: drag it to move it."])
+    UI.RefreshSettings()
 end
 
 function UI.SetScale(scale)
     scale = math.max(0.5, math.min(2, scale))
     ns.db.scale = scale
+    UI.RefreshSettings()
     if frame then
         frame:SetScale(scale)
     end
@@ -480,6 +499,7 @@ end
 function UI.ResetPosition()
     ns.db.point = nil
     ns.db.scale = 1
+    UI.RefreshSettings()
     if frame then
         frame:SetScale(1)
         UI.ApplyPosition()

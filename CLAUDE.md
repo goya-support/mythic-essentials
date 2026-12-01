@@ -39,6 +39,11 @@ releases on CurseForge (webhook): the user pushes, not Claude.
 - 2026-11-25: the icon is a violet keystone with a plus inside a gold timer ring, drawn for the project and
   dedicated to CC0 (`art/icon.svg`); `Media/Icon.tga` is built from it and is also the minimap icon.
   `art/icon.png` is the CurseForge project icon.
+- 2026-12-01: options in the game's options, AddOns tab (`UI/Options.lua`, a canvas like Trading
+  Essentials's). Bars are flat (no texture shading); DPS bars in class colours by default, or all in one
+  bar colour chosen in the options, which also colours the forces bar. The consumables line shows only in
+  heroic and harder (heroic, mythic, Mythic+, heroic/mythic raids), everywhere with an option. The
+  minimap icon's right click opens the options (it locked the window in v1.0.0).
 - 2026-11-25: history: the first commit, "Initial commit" (the `LICENSE` file alone), is the user's own and
   stays so; everything after it is Claude's, without trailer.
 
@@ -51,8 +56,9 @@ releases on CurseForge (webhook): the user pushes, not Claude.
 
 ## Status
 
-- 2026-11-25: v1.0.0 written and tagged `v1.0.0` locally, tests green; not yet seen in game. Nothing
-  pushed: the user pushes `main` and the tag to `origin` (the tag releases on CurseForge).
-  The CurseForge summary and description are in `docs/curseforge.md`.
+- 2026-11-25: v1.0.0 released (tag pushed by the user). The CurseForge summary and description are in
+  `docs/curseforge.md`.
+- 2026-12-01: v1.1.0: options page, flat configurable bars, consumables only in heroic and harder. Tests
+  green, not yet seen in game. `main` pushed; the tag `v1.1.0` is local, for the user to push.
 - Unverified in game, to watch first: the `C_DamageMeter` field and enum names (taken from community
   documentation), the forces' `quantityString` format, and the flask buff names of Midnight.

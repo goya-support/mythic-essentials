@@ -64,7 +64,12 @@ local DEFAULTS = {
     scale = 1,
     point = nil,          -- { point, relativePoint, x, y } once moved
     minimap = { angle = 200, hidden = false },
+    classColors = true,   -- DPS bars in class colours; off: all in barColor
+    barColor = { r = 0.55, g = 0.3, b = 0.85 }, -- forces bar, and DPS bars without class colours
+    consumablesEverywhere = false, -- off: the consumables line only in heroic and harder
 }
+
+ns.DEFAULTS = DEFAULTS
 
 function ns.LoadSavedData()
     if type(MythicEssentialsDB) ~= "table" then
@@ -154,6 +159,7 @@ SlashCmdList.MYTHICESSENTIALS = function(input)
         ns.UI.Toggle()
     elseif command == "lock" then
         ns.UI.SetLocked(not ns.db.locked)
+        ns.Print(ns.db.locked and L["Window locked."] or L["Window unlocked: drag it to move it."])
     elseif command == "scale" and tonumber(argument) then
         ns.UI.SetScale(tonumber(argument))
     elseif command == "reset" then
@@ -162,8 +168,10 @@ SlashCmdList.MYTHICESSENTIALS = function(input)
         ns.UI.ToggleMinimapButton()
     elseif command == "demo" then
         ns.UI.ToggleDemo()
+    elseif command == "options" then
+        ns.UI.OpenSettings()
     else
-        ns.Print(L["Commands: /mye (show or hide), lock, scale 0.5-2, reset, minimap, demo."])
+        ns.Print(L["Commands: /mye (show or hide), lock, scale 0.5-2, reset, minimap, demo, options."])
     end
 end
 

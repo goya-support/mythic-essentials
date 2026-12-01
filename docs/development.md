@@ -29,6 +29,7 @@ py -V:3.12 tests/run.py
 | `Consumables.lua` | Who has no flask or no food |
 | `UI/Window.lua` | The window and its layout |
 | `UI/MinimapButton.lua` | The minimap icon |
+| `UI/Options.lua` | The options page, under AddOns in the game's options |
 | `Locales.lua`, `Locales/` | Language selection and translations (English is the key and the fallback) |
 | `Media/` | Textures: `Icon.tga`, the addon's icon in the addon list and on the minimap |
 | `art/` | Source images, left out of the package: `icon.svg` (CC0) and `icon.png`, 512 x 512, also the CurseForge project icon |

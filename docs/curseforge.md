@@ -19,13 +19,13 @@ The catchline shown under the name in search results and lists:
 
 What a Mythic+ run needs at a glance, in one small window.
 
-- **Group DPS**: five bars in class colours, with no names to clutter them. Hover a bar to see who it is, their DPS and their damage. The numbers come from the game's own damage meter, so they keep working under Midnight's combat restrictions.
+- **Group DPS**: five flat bars in class colours, or in one colour of your choice, with no names to clutter them. Hover a bar to see who it is, their DPS and their damage. The numbers come from the game's own damage meter, so they keep working under Midnight's combat restrictions.
 - **Key timer and progress**: the time left for the next chest (+3, +2, +1), a timer bar with the chest marks, enemy forces in percent, deaths and the time they cost, and each boss with the time it died.
-- **Consumables**: "No flask: 2", "No food: 1". Hover the number to see who. When everyone is ready, nothing is shown.
+- **Consumables**, in heroic and harder: "No flask: 2", "No food: 1". Hover the number to see who. When everyone is ready, nothing is shown.
 
-Drag the window where you want it. The minimap icon shows or hides it (left click) and locks it in place (right click).
+Drag the window where you want it. The minimap icon shows or hides it (left click) and opens the options (right click), also found in the game's options, AddOns tab: lock, size, class colours or a single bar colour, consumables outside heroic.
 
-Commands: `/mye` shows or hides the window, `/mye lock`, `/mye scale 0.8`, `/mye reset`, `/mye minimap`, and `/mye demo` to place the window outside a dungeon.
+Commands: `/mye` shows or hides the window, `/mye lock`, `/mye scale 0.8`, `/mye reset`, `/mye minimap`, `/mye options`, and `/mye demo` to place the window outside a dungeon.
 
 The third of the Essentials, after Trading Essentials and World Quest Essentials. In English and French.
 ```
